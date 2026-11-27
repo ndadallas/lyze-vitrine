@@ -149,6 +149,8 @@ export type DemandeItem = {
   au: string | null; // départ exclu, comme les réservations
   message: string;
   reponse: string | null;
+  /** false = réponse de Lyze pas encore vue par le propriétaire */
+  vu: boolean;
   date: string;
 };
 
@@ -190,6 +192,7 @@ export function versDemandeItem(r: {
   endDate: Date | null;
   message: string;
   reply: string | null;
+  replySeen: boolean;
   createdAt: Date;
 }): DemandeItem {
   return {
@@ -201,6 +204,7 @@ export function versDemandeItem(r: {
     au: r.endDate ? jourIso(r.endDate) : null,
     message: r.message,
     reponse: r.reply,
+    vu: r.replySeen,
     date: jourIso(r.createdAt),
   };
 }

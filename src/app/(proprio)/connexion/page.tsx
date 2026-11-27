@@ -24,7 +24,7 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
       <div className="connexion-visuel">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="https://images.unsplash.com/photo-1527769668487-5804e45fed2a?w=1600&q=80&auto=format&fit=crop"
+          src="/assets/img/connexion-ruelle.jpg"
           alt=""
           fetchPriority="high"
         />

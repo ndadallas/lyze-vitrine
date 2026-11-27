@@ -228,6 +228,7 @@ model OwnerRequest {
   message    String
   reply      String?
   hiddenByOwner Boolean    @default(false) // supprimée par le propriétaire : reste chez Lyze
+  replySeen  Boolean       @default(true) // false = réponse / statut de Lyze pas encore vu par le propriétaire
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
 

@@ -14,6 +14,8 @@ import { COMMISSION_LYZE, repartition, TAUX_PLATEFORME } from "@/lib/tarifs";
 import type { Plateforme } from "@/lib/plateformes";
 import type { BienEspace, ResaEspace } from "./EspaceProprietaire";
 
+/** % de frais réellement appliqué, à 0,1 près */
+const tauxDe = (frais: number, ca: number) => Math.round((frais / ca) * 1000) / 10;
 const MOIS_COURT = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
 const jour = (iso: string) => parseDay(iso)!;
 const court = (iso: string, locale = "fr-FR") =>
@@ -60,18 +62,19 @@ export function EditeurResa({
   // dates + montants contrôlés : prix de la nuit × nuits = CA, puis frais plateforme et commission Lyze calculés (modifiables)
   const [du, setDu] = useState(brouillon?.du ?? "");
   const [au, setAu] = useState(brouillon?.au ?? "");
-  const [m, setM] = useState({ prixNuit: "", montant: "", frais: "", commission: "" });
+  const [m, setM] = useState({ prixNuit: "", montant: "", frais: "", commission: "", taux: String(TAUX_PLATEFORME.AIRBNB) });
   const nbNuits = (d: string, a: string) => {
     const x = parseDay(d), y = parseDay(a);
     return x && y ? nights({ startDate: x, endDate: y }) : 0;
   };
-  const depuisCA = (ca: number, plat: Plateforme, prixNuit: string) => {
-    const r = repartition(ca, plat);
-    return { prixNuit, montant: String(ca), frais: String(r.frais), commission: String(r.commission) };
+  // taux = % de frais de la plateforme, modifiable (Airbnb change ses commissions : 18,6 % au 2026-11-27)
+  const depuisCA = (ca: number, plat: Plateforme, prixNuit: string, taux = TAUX_PLATEFORME[plat]) => {
+    const r = repartition(ca, plat, taux);
+    return { prixNuit, montant: String(ca), frais: String(r.frais), commission: String(r.commission), taux: String(taux) };
   };
   const recalculer = (prixNuit: string, d: string, a: string, plat: Plateforme) => {
     const p = Number(prixNuit);
-    setM(p > 0 ? depuisCA(p * nbNuits(d, a), plat, prixNuit) : { ...m, prixNuit });
+    setM(p > 0 ? depuisCA(p * nbNuits(d, a), plat, prixNuit, Number(m.taux) || 0) : { ...m, prixNuit });
   };
 
   if (!enEdition || lectureSeule) {
@@ -104,7 +107,7 @@ export function EditeurResa({
               <div><dt>{t("Plateforme")}</dt><dd><LogoPlateforme code={resa.plateforme} autre={resa.plateformeAutre} taille={18} /></dd></div>
               {resa.prixNuit > 0 && <div><dt>{t("Prix de la nuit")}</dt><dd>{montant(resa.prixNuit)}</dd></div>}
               <div><dt>{t("Chiffre d’affaires")}</dt><dd>{resa.montant > 0 ? montant(resa.montant) : "—"}</dd></div>
-              <div><dt>{t("Frais {p}", { p: PLATEFORMES[resa.plateforme].nom })}</dt><dd>{resa.frais > 0 ? `− ${montant(resa.frais)}` : "—"}</dd></div>
+              <div><dt>{t("Frais {p}", { p: PLATEFORMES[resa.plateforme].nom })}{resa.frais > 0 && resa.montant > 0 && ` (${tauxDe(resa.frais, resa.montant).toLocaleString(locale)} %)`}</dt><dd>{resa.frais > 0 ? `− ${montant(resa.frais)}` : "—"}</dd></div>
               <div><dt>{t("Commission Lyze")}</dt><dd>{resa.commission > 0 ? `− ${montant(resa.commission)}` : "—"}</dd></div>
               <div><dt>{t("Net propriétaire")}</dt><dd>{resa.montant > 0 ? montant(resa.montant - resa.frais - resa.commission) : "—"}</dd></div>
               {resa.note && <div><dt>{t("Note")}</dt><dd>{resa.note}</dd></div>}
@@ -126,6 +129,7 @@ export function EditeurResa({
                   montant: resa.montant ? String(resa.montant) : "",
                   frais: resa.frais ? String(resa.frais) : "",
                   commission: resa.commission ? String(resa.commission) : "",
+                  taux: String(resa.montant > 0 ? tauxDe(resa.frais, resa.montant) : TAUX_PLATEFORME[resa.plateforme]),
                 });
                 setModif(true);
               }}
@@ -175,7 +179,7 @@ export function EditeurResa({
           <>
             <label className="lz-champ">
               <span>{t("Plateforme")}</span>
-              <select name="platform" value={plateforme} onChange={(e) => { const p = e.target.value as Plateforme; setPlateforme(p); if (ca > 0) setM(depuisCA(ca, p, m.prixNuit)); }}>
+              <select name="platform" value={plateforme} onChange={(e) => { const p = e.target.value as Plateforme; setPlateforme(p); setM(ca > 0 ? depuisCA(ca, p, m.prixNuit) : { ...m, taux: String(TAUX_PLATEFORME[p]) }); }}>
                 {CHOIX_PLATEFORMES.map((c) => (
                   <option key={c} value={c}>{PLATEFORMES[c].nom}</option>
                 ))}
@@ -198,14 +202,20 @@ export function EditeurResa({
               </label>
               <label className="lz-champ">
                 <span>Prix de vente total ({nbNuits(du, au)} nuits)</span>
-                <input name="amount" type="number" min={0} step={1} inputMode="numeric" value={m.montant} onChange={(e) => setM(depuisCA(Number(e.target.value) || 0, plateforme, m.prixNuit))} />
+                <input name="amount" type="number" min={0} step={1} inputMode="numeric" value={m.montant} onChange={(e) => setM(depuisCA(Number(e.target.value) || 0, plateforme, m.prixNuit, Number(m.taux) || 0))} />
               </label>
             </div>
             <div className="lz-deux">
               <label className="lz-champ">
-                <span>Frais {PLATEFORMES[plateforme].nom} ({TAUX_PLATEFORME[plateforme]} %)</span>
-                <input name="fees" type="number" min={0} step={1} inputMode="numeric" value={m.frais} onChange={(e) => setM({ ...m, frais: e.target.value })} />
+                <span>Taux {PLATEFORMES[plateforme].nom} (%)</span>
+                <input type="number" min={0} max={100} step={0.1} inputMode="decimal" value={m.taux} onChange={(e) => setM({ ...m, taux: e.target.value, frais: String(Math.round((ca * (Number(e.target.value) || 0)) / 100)) })} />
               </label>
+              <label className="lz-champ">
+                <span>Frais {PLATEFORMES[plateforme].nom} (DH)</span>
+                <input name="fees" type="number" min={0} step={1} inputMode="numeric" value={m.frais} onChange={(e) => setM({ ...m, frais: e.target.value, taux: ca > 0 ? String(tauxDe(Number(e.target.value) || 0, ca)) : m.taux })} />
+              </label>
+            </div>
+            <div className="lz-deux">
               <label className="lz-champ">
                 <span>Commission Lyze ({COMMISSION_LYZE} %)</span>
                 <input name="commission" type="number" min={0} step={1} inputMode="numeric" value={m.commission} onChange={(e) => setM({ ...m, commission: e.target.value })} />

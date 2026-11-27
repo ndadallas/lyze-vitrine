@@ -215,7 +215,12 @@ export async function traiterDemande(_prev: EspaceState, formData: FormData): Pr
 
   await db.ownerRequest.update({
     where: { id: demande.id },
-    data: { status: accepte ? "TRAITEE" : t.status, reply: t.reply },
+    data: {
+      status: accepte ? "TRAITEE" : t.status,
+      reply: t.reply,
+      // nouvelle réponse ou statut changé : pastille sur « Demandes » chez le propriétaire
+      ...((t.reply && t.reply !== demande.reply) || (accepte ? "TRAITEE" : t.status) !== demande.status ? { replySeen: false } : {}),
+    },
   });
   rafraichir(demande.ownerId);
   return { ok: Date.now() };
@@ -464,6 +469,13 @@ export async function marquerDocumentsVus(ownerId?: string) {
   await requireAdmin();
   const n = await db.document.updateMany({ where: { byAdmin: false, seenAt: null, ...(ownerId ? { ownerId } : {}) }, data: { seenAt: new Date() } });
   if (n.count) revalidatePath("/admin", "layout");
+}
+
+/** Le propriétaire ouvre l'onglet Demandes : les réponses de Lyze deviennent vues. */
+export async function marquerDemandesVues() {
+  const user = await requireOwner();
+  const n = await db.ownerRequest.updateMany({ where: { ownerId: user.id, replySeen: false }, data: { replySeen: true } });
+  if (n.count) rafraichir(user.id);
 }
 
 /** Le propriétaire ouvre l'onglet Messages : tout devient lu (la gérante voit « Lu le … »), réponses de Lyze comprises. */

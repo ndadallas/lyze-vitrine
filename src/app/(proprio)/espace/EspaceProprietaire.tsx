@@ -10,7 +10,7 @@ import { Depenses } from "@/components/Depenses";
 import { DemandeAdmin, DemandesProprio } from "@/components/Demandes";
 import { MessagesAdmin, MessagesProprio } from "@/components/Messages";
 import { CompteClientAdmin, type CompteClient } from "@/components/CompteClientAdmin";
-import { marquerAvisLus, marquerDocumentsVus } from "@/app/actions/espace";
+import { marquerAvisLus, marquerDemandesVues, marquerDocumentsVus } from "@/app/actions/espace";
 import { Documents } from "@/components/Documents";
 import { FicheBienForm } from "@/components/FicheBienForm";
 import { PhotoManager, type PhotoItem } from "@/components/PhotoManager";
@@ -131,11 +131,16 @@ export function EspaceProprietaire({ admin, nom, salutation, avis, aujourdhui, b
   const [docsNonVus] = useState(() => (admin ? documents.filter((d) => !d.vu).length : 0));
   const [vuDocs, setVuDocs] = useState(onglet === "documents");
   const docsVus = vuDocs || onglet === "documents";
+  // propriétaire : réponses de Lyze à ses demandes pas encore vues
+  const [demandesNonVues] = useState(() => (admin ? 0 : demandes.filter((d) => !d.vu).length));
+  const [vuDemandes, setVuDemandes] = useState(onglet === "demandes");
+  const demandesVues = vuDemandes || onglet === "demandes";
   const lus = vuMessages || onglet === "messages";
   function aller(id: string) {
     if (id !== onglet) window.history.pushState(null, "", lien(id));
     if (id === "messages") setVuMessages(true);
     if (id === "documents") setVuDocs(true);
+    if (id === "demandes") setVuDemandes(true);
     window.scrollTo({ top: 0 });
   }
   useEffect(() => {
@@ -148,6 +153,9 @@ export function EspaceProprietaire({ admin, nom, salutation, avis, aujourdhui, b
   useEffect(() => {
     if (!admin && lus && nonLus.length) marquerAvisLus();
   }, [admin, lus, nonLus.length]);
+  useEffect(() => {
+    if (!admin && demandesVues && demandesNonVues) marquerDemandesVues();
+  }, [admin, demandesVues, demandesNonVues]);
   useEffect(() => {
     if (admin && docsVus && docsNonVus) marquerDocumentsVus(admin.clientId);
   }, [admin, docsVus, docsNonVus]);
@@ -224,6 +232,9 @@ export function EspaceProprietaire({ admin, nom, salutation, avis, aujourdhui, b
               {t(libelle)}
               {id === "messages" && nonLus.length > 0 && !lus && (
                 <span className="lz-badge" aria-label={t("{n} non lu(s)", { n: nonLus.length })}>{nonLus.length}</span>
+              )}
+              {id === "demandes" && demandesNonVues > 0 && !demandesVues && (
+                <span className="lz-badge" aria-label={t("{n} non lu(s)", { n: demandesNonVues })}>{demandesNonVues}</span>
               )}
               {id === "documents" && docsNonVus > 0 && !docsVus && (
                 <span className="lz-badge" aria-label={`${docsNonVus} nouveau(x)`}>{docsNonVus}</span>

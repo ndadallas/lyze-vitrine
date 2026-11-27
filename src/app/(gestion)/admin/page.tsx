@@ -239,7 +239,7 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
               </table>
             </div>
           )}
-          <p className="muted" style={{ fontSize: 13 }}>Réservations voyageurs de tous les clients, réparties au prorata des nuits. Frais et commission par défaut (Airbnb 18 %, Booking 20 %, autre 15 %, Lyze 20 %), modifiables sur chaque réservation. Dépenses = celles notées dans les biens des clients.</p>
+          <p className="muted" style={{ fontSize: 13 }}>Réservations voyageurs de tous les clients, réparties au prorata des nuits. Frais et commission par défaut (Airbnb 18,6 %, Booking 20 %, autre 15 %, Lyze 20 %), modifiables sur chaque réservation. Dépenses = celles notées dans les biens des clients.</p>
         </section>
       )}
 
