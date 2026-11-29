@@ -66,6 +66,7 @@
     $('[data-dispo]').dataset.indispo = b.indispo.join(',');
     var form = $('[data-reserver]');
     form.dataset.bien = b.name + ' — ' + b.city;
+    if (b.bookingUrl) form.dataset.lien = b.bookingUrl;
     if (b.price) {
       form.dataset.prix = b.price;
       form.querySelector('.prix').firstChild.textContent = new Intl.NumberFormat(lang === 'ar' ? 'ar-MA' : lang).format(b.price) + ' ';

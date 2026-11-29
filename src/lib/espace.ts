@@ -92,6 +92,7 @@ export type FicheBien = {
   published: boolean;
   description: string;
   price: number | null;
+  bookingUrl: string;
 };
 
 export const ficheDepuis = (p: {
@@ -110,6 +111,7 @@ export const ficheDepuis = (p: {
   published: boolean;
   description: string | null;
   price: number | null;
+  bookingUrl: string | null;
 }): FicheBien => ({
   name: p.name,
   city: p.city,
@@ -126,6 +128,7 @@ export const ficheDepuis = (p: {
   published: p.published,
   description: p.description ?? "",
   price: p.price,
+  bookingUrl: p.bookingUrl ?? "",
 });
 
 export type DocumentItem = {

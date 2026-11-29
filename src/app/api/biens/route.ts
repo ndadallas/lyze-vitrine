@@ -25,6 +25,7 @@ export async function GET(request: Request) {
       equipment: true,
       description: true,
       price: true,
+      bookingUrl: true,
       photos: { orderBy: [{ position: "asc" }, { createdAt: "asc" }], select: { id: true } },
       bookings: { where: { endDate: { gt: today() } }, select: { startDate: true, endDate: true } },
     },

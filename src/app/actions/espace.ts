@@ -51,6 +51,7 @@ const FicheSchema = z.object({
   notes: texte(2000),
   description: texte(2000),
   price: entier(1_000_000, "Prix"),
+  bookingUrl: z.union([z.url({ protocol: /^https$/, error: "Lien de réservation : adresse https:// complète attendue." }).max(500), z.literal("")]).transform((v) => v || null),
 });
 
 export async function enregistrerFiche(_prev: EspaceState, formData: FormData): Promise<EspaceState> {
@@ -72,6 +73,7 @@ export async function enregistrerFiche(_prev: EspaceState, formData: FormData): 
     notes: formData.get("notes") ?? "",
     description: formData.get("description") ?? "",
     price: formData.get("price") ?? "",
+    bookingUrl: String(formData.get("bookingUrl") ?? "").trim().replace(/^(?![a-z]+:)(?=.)/i, "https://"), // lien collé sans https://
   });
   if (!parsed.success) return { error: premier(parsed.error) };
 

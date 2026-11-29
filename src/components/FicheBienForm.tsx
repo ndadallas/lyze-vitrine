@@ -68,6 +68,11 @@ export function FicheBienForm({ propertyId, fiche }: { propertyId: string; fiche
             <span>Prix à partir de (DH / nuit, facultatif)</span>
             <input name="price" type="number" min={0} max={1000000} inputMode="numeric" defaultValue={num(fiche.price)} />
           </label>
+          <label className="lz-champ lz-pleine">
+            <span>Lien de réservation (Airbnb, Booking…, facultatif)</span>
+            <input name="bookingUrl" inputMode="url" autoComplete="off" maxLength={500} defaultValue={fiche.bookingUrl} placeholder="https://www.airbnb.fr/rooms/…" />
+            <small className="lz-aide">Après « Demander à réserver », le voyageur est envoyé sur ce lien. Vide : la demande arrive seulement à Lyze.</small>
+          </label>
         </div>
       </fieldset>
 
