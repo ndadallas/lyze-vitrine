@@ -5,10 +5,11 @@ import * as z from "zod";
 import { db } from "@/lib/db";
 import { requireAdmin, requireOwner } from "@/lib/auth";
 import { parseDay, today } from "@/lib/dates";
-import { CODES_DEPENSES, CODES_STATUTS, CODES_TYPES_DEMANDE, ELECTROMENAGER, EQUIPEMENTS, TYPES_BIEN } from "@/lib/espace";
+import { CODES_DEPENSES, CODES_STATUTS, CODES_TYPES_DEMANDE, TYPES_DEMANDE, ELECTROMENAGER, EQUIPEMENTS, TYPES_BIEN } from "@/lib/espace";
 import { findClash, parseBooking } from "@/lib/reservations";
 import { getEditableProperty } from "@/lib/photos";
 import { getSessionUser } from "@/lib/session";
+import { mailLyze } from "@/lib/mail";
 
 export type EspaceState = { error?: string; ok?: number } | undefined;
 
@@ -135,10 +136,10 @@ export async function envoyerDemande(_prev: EspaceState, formData: FormData): Pr
   if (!parsed.success) return { error: premier(parsed.error) };
   const d = parsed.data;
 
-  if (d.propertyId) {
-    const bien = await db.property.findFirst({ where: { id: d.propertyId, ownerId: user.id }, select: { id: true } });
-    if (!bien) return { error: "Bien introuvable." };
-  }
+  const bien = d.propertyId
+    ? await db.property.findFirst({ where: { id: d.propertyId, ownerId: user.id }, select: { id: true, name: true } })
+    : null;
+  if (d.propertyId && !bien) return { error: "Bien introuvable." };
   const enCours = await db.ownerRequest.count({ where: { ownerId: user.id, status: "NOUVELLE" } });
   if (enCours >= 20) return { error: "Vous avez déjà 20 demandes en attente. Lyze vous répond au plus vite." };
 
@@ -152,6 +153,21 @@ export async function envoyerDemande(_prev: EspaceState, formData: FormData): Pr
       message: d.message || "Usage personnel",
     },
   });
+  const jour = (x: Date | null) => x?.toLocaleDateString("fr-FR", { timeZone: "UTC" }) ?? "";
+  await mailLyze(
+    `Demande propriétaire — ${user.firstName} ${user.lastName} : ${TYPES_DEMANDE[d.type]}`,
+    [
+      `Propriétaire : ${user.firstName} ${user.lastName} (${user.username})`,
+      `Type : ${TYPES_DEMANDE[d.type]}`,
+      `Bien : ${bien?.name ?? "—"}`,
+      ...(d.type === "USAGE_PERSO" ? [`Dates : du ${jour(d.du)} au ${jour(d.au)}`] : []),
+      "",
+      d.message || "(pas de message)",
+      "",
+      "À traiter dans l'espace Lyze, onglet Demandes.",
+    ].join("\n"),
+    user.email ?? undefined,
+  );
   rafraichir(user.id);
   return { ok: Date.now() };
 }
@@ -522,6 +538,12 @@ export async function repondreAvis(_prev: EspaceState, formData: FormData): Prom
   if (user.role !== "ADMIN" && avis.closedAt) return { error: "Cette conversation a été clôturée par Lyze." };
 
   if (body.trim()) await db.noticeReply.create({ data: { noticeId: avis.id, fromAdmin: user.role === "ADMIN", body: parsed.data.body } });
+  if (body.trim() && user.role !== "ADMIN")
+    await mailLyze(
+      `Réponse d'un propriétaire — ${user.firstName} ${user.lastName}`,
+      `${user.firstName} ${user.lastName} (${user.username}) a répondu à un message :\n\n${parsed.data.body}\n\nÀ lire dans l'espace Lyze.`,
+      user.email ?? undefined,
+    );
   // la gérante qui répond sans clôturer rouvre la conversation
   if (user.role === "ADMIN") await db.ownerNotice.update({ where: { id: avis.id }, data: { closedAt: cloturer ? new Date() : null, hiddenByOwner: false } });
   rafraichir(avis.ownerId);

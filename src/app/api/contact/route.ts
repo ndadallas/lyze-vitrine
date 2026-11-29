@@ -1,9 +1,10 @@
 import * as z from "zod";
 import { db } from "@/lib/db";
+import { mailLyze } from "@/lib/mail";
 
 // Formulaire de contact de la vitrine → e-mail à Lyze via l'API HTTP de Resend (pas de dépendance).
 // Le message est d'abord enregistré en base (SiteMessage, visible dans l'admin), puis envoyé par mail si configuré.
-// Variables : RESEND_API_KEY (sans elle : enregistrement seul), CONTACT_TO (défaut contact@lyze.com), CONTACT_FROM (expéditeur vérifié chez Resend).
+// Variables : RESEND_API_KEY (sans elle : enregistrement seul), CONTACT_TO (défaut contact@lyzeconciergerie.com), CONTACT_FROM (expéditeur vérifié chez Resend).
 
 const ContactSchema = z.object({
   nom: z.string().trim().min(1).max(120),
@@ -72,20 +73,13 @@ export async function POST(req: Request) {
     d.message || "(pas de message)",
   ].join("\n");
 
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: process.env.CONTACT_FROM || "Site Lyze <onboarding@resend.dev>",
-      to: [process.env.CONTACT_TO || "contact@lyze.com"],
-      reply_to: d.email,
-      subject: `${d.type === "reservation" ? "Demande de réservation" : "Demande de rappel"} — ${d.nom}${d.ville ? ` (${d.ville})` : ""}`.slice(0, 150),
-      text: texte,
-    }),
-  }).catch(() => null);
+  const envoye = await mailLyze(
+    `${d.type === "reservation" ? "Demande de réservation" : "Demande de rappel"} — ${d.nom}${d.ville ? ` (${d.ville})` : ""}`,
+    texte,
+    d.email,
+  );
 
-  if (!r?.ok) {
-    console.error("Contact : échec de l'envoi Resend", r?.status, await r?.text().catch(() => ""));
+  if (!envoye) {
     // le message est quand même enregistré : pas d'échec côté visiteur
     return message ? Response.json({ ok: true }) : Response.json({ error: "L'envoi a échoué." }, { status: 502 });
   }
