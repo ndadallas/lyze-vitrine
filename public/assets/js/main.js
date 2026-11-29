@@ -396,10 +396,10 @@
   var biensCharges = !pisteBiens ? Promise.resolve() : Promise.race([
     fetch('/api/biens').then(function (r) { return r.ok ? r.json() : []; }).then(function (liste) {
       if (carrouselLance) return; // réponse arrivée après le délai : ignorée plutôt que de casser la piste
-      var apres = pisteBiens.querySelector('.carte-logement');
+      var avenir = pisteBiens.querySelector('.carte-avenir'); // les biens passent avant la carte « À venir »
       liste.forEach(function (b) {
         var carte = carteBien(b);
-        if (apres) { apres.after(carte); apres = carte; } else pisteBiens.prepend(carte);
+        if (avenir) avenir.before(carte); else pisteBiens.append(carte);
       });
     }),
     new Promise(function (ok) { setTimeout(ok, 3000); }) // API lente : le carrousel démarre quand même
