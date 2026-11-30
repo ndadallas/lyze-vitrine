@@ -4,7 +4,7 @@ import { mailLyze } from "@/lib/mail";
 
 // Formulaire de contact de la vitrine → e-mail à Lyze via l'API HTTP de Resend (pas de dépendance).
 // Le message est d'abord enregistré en base (SiteMessage, visible dans l'admin), puis envoyé par mail si configuré.
-// Variables : RESEND_API_KEY (sans elle : enregistrement seul), CONTACT_TO (défaut contact@lyzeconciergerie.com), CONTACT_FROM (expéditeur vérifié chez Resend).
+// Variables : RESEND_API_KEY (sans elle : enregistrement seul), CONTACT_TO (défaut lyzeconciergerie@gmail.com), CONTACT_FROM (expéditeur vérifié chez Resend).
 
 const ContactSchema = z.object({
   nom: z.string().trim().min(1).max(120),

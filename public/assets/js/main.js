@@ -215,7 +215,7 @@
         };
         var repli = function () {
           dire(T.repli);
-          window.location.href = 'mailto:contact@lyze.com?subject=' + encodeURIComponent(TR.sujet) + '&body=' + encodeURIComponent(details + '\n\n' + donnees.nom + '\n' + donnees.email + '\n' + donnees.telephone);
+          window.location.href = 'mailto:lyzeconciergerie@gmail.com?subject=' + encodeURIComponent(TR.sujet) + '&body=' + encodeURIComponent(details + '\n\n' + donnees.nom + '\n' + donnees.email + '\n' + donnees.telephone);
         };
         boutonResa.disabled = true;
         dire(T.envoi);
@@ -622,7 +622,7 @@
       };
       var repli = function () {
         afficher(T.repli);
-        window.location.href = 'mailto:contact@lyze.com?subject=' + encodeURIComponent(T.sujet) + '&body=' + encodeURIComponent(T.corps(donnees));
+        window.location.href = 'mailto:lyzeconciergerie@gmail.com?subject=' + encodeURIComponent(T.sujet) + '&body=' + encodeURIComponent(T.corps(donnees));
       };
       bouton.disabled = true;
       afficher(T.envoi);
@@ -649,7 +649,7 @@
         else document.getElementById('contact').scrollIntoView({ behavior: reduit ? 'auto' : 'smooth' });
         contact.elements.nom.focus({ preventScroll: true });
       } else {
-        window.location.href = 'mailto:contact@lyze.com?subject=' + encodeURIComponent('Lyze') + '&body=' + encodeURIComponent(corps);
+        window.location.href = 'mailto:lyzeconciergerie@gmail.com?subject=' + encodeURIComponent('Lyze') + '&body=' + encodeURIComponent(corps);
       }
     });
   }

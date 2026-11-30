@@ -56,7 +56,7 @@ export function LoginForm() {
       </button>
       <p className="aide">
         {t("Pas encore d'accès ou identifiants perdus ? Ils sont créés par Lyze :")}{" "}
-        <a href="mailto:contact@lyze.com">{t("écrivez-nous à contact@lyze.com")}</a>.
+        <a href="mailto:lyzeconciergerie@gmail.com">{t("écrivez-nous à lyzeconciergerie@gmail.com")}</a>.
       </p>
     </form>
   );

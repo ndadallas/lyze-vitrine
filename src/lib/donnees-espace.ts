@@ -73,7 +73,7 @@ export async function chargerEspace(user: User, gerante: boolean) {
     demandes: demandes.map(versDemandeItem),
     depenses: depenses.map(versDepenseItem),
     // « Contacter Lyze » = mail uniquement ; LYZE_CONTACT_EMAIL pour changer l'adresse
-    contact: `mailto:${process.env.LYZE_CONTACT_EMAIL || "contact@lyze.com"}`,
+    contact: `mailto:${process.env.LYZE_CONTACT_EMAIL || "lyzeconciergerie@gmail.com"}`,
     compte: {
       identifiant: user.username,
       phone: user.phone ?? "",

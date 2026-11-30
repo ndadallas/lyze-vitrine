@@ -8,7 +8,7 @@ export async function mailLyze(sujet: string, texte: string, replyTo?: string): 
     headers: { Authorization: `Bearer ${cle}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: process.env.CONTACT_FROM || "Site Lyze <onboarding@resend.dev>",
-      to: [process.env.CONTACT_TO || "contact@lyzeconciergerie.com"],
+      to: [process.env.CONTACT_TO || "lyzeconciergerie@gmail.com"],
       ...(replyTo ? { reply_to: replyTo } : {}),
       subject: sujet.slice(0, 150),
       text: texte,
