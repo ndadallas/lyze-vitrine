@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /admin
+Disallow: /espace
+
+Sitemap: https://lyzeconciergerie.com/sitemap.xml
