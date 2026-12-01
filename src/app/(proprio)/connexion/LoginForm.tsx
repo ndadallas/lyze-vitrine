@@ -69,22 +69,21 @@ function MotDePasseOublie({ retour }: { retour: () => void }) {
   return (
     <form action={action} className="connexion-form" noValidate>
       <button type="button" className="retour lien-oublie" onClick={retour}>{t("← Retour à la connexion")}</button>
-      <span className="eyebrow eyebrow--brique" style={{ marginTop: 50 }}>{t("Espace propriétaire")}</span>
-      <h1>{t("Mot de passe oublié ?")}</h1>
+      <h1 style={{ marginTop: 50 }}>{t("Mot de passe oublié ?")}</h1>
       {state?.ok ? (
         <p className="lead" role="status">
           {t("Demande envoyée. Lyze vous recontacte rapidement pour vous redonner votre mot de passe.")}
         </p>
       ) : (
         <>
-          <p className="lead">{t("Indiquez votre identifiant : Lyze reçoit votre demande et vous recontacte rapidement.")}</p>
+          <p className="lead">{t("Indiquez votre identifiant et votre adresse e-mail : Lyze reçoit votre demande et vous répond par e-mail.")}</p>
           <label className="champ">
             <span>{t("Identifiant")}</span>
             <input type="text" name="username" placeholder="prenom.nom" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
           </label>
           <label className="champ">
-            <span>{t("Téléphone (facultatif)")}</span>
-            <input type="tel" name="telephone" placeholder="+212 6 00 00 00 00" autoComplete="tel" />
+            <span>{t("Adresse e-mail")}</span>
+            <input type="email" name="email" placeholder="vous@exemple.com" autoComplete="email" required />
           </label>
           {state?.error && <p className="erreur" role="alert">{t(state.error)}</p>}
           <button className="btn btn--plein" type="submit" disabled={pending}>

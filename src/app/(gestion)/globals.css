@@ -1082,3 +1082,9 @@ img.logo-name { height: 44px; }
 .lz-devise-admin select option { color: #2b1d14; }
 .lz-devise-admin { margin: 8px 0 0 12px; }
 .ca-table .ca-lyze-col { font-weight: 700; color: #9c3d2e; }
+
+/* Champ mot de passe avec œil (MotDePasse.tsx) : mêmes règles qu'espace.css, absent de l'admin */
+.mdp { position: relative; display: block; }
+.mdp input { width: 100%; padding-right: 44px; }
+.mdp-oeil { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; background: none; border: 0; padding: 0; color: var(--muted); cursor: pointer; }
+.mdp-oeil:hover, .mdp-oeil[aria-pressed="true"] { color: var(--accent, currentColor); }

@@ -5,9 +5,9 @@ import { redirect } from "next/navigation";
 import * as z from "zod";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { generatePassword, hashPassword, slugUsername } from "@/lib/passwords";
+import { generatePassword, hashPassword, slugUsername, verifyPassword } from "@/lib/passwords";
 import { chiffrerMdp } from "@/lib/mdp-chiffre";
-import { revokeUserSessions } from "@/lib/session";
+import { revokeOtherSessions, revokeUserSessions } from "@/lib/session";
 import { findClash, parseBooking } from "@/lib/reservations";
 
 export type Credentials = {
@@ -160,6 +160,49 @@ export async function updateOwner(_prev: ActionState, formData: FormData): Promi
       data.username !== user.username
         ? `Modifications enregistrées. Pensez à prévenir le client : son identifiant est maintenant « ${data.username} ».`
         : "Modifications enregistrées.",
+    done: Date.now(),
+  };
+}
+
+/** « Mon compte » de la gérante : nouvel identifiant et/ou nouveau mot de passe, mot de passe actuel exigé. */
+export async function modifierAccesGerante(_prev: ActionState, formData: FormData): Promise<ActionState> {
+  const admin = await requireAdmin();
+  const username = OwnerUpdateSchema.shape.username.safeParse(formData.get("username") ?? "");
+  if (!username.success) return { error: firstIssue(username.error) };
+  // Espaces ignorés, comme à la connexion.
+  const actuel = String(formData.get("actuel") ?? "").trim();
+  const nouveau = String(formData.get("nouveau") ?? "").trim();
+  const confirmation = String(formData.get("confirmation") ?? "").trim();
+  const autreId = username.data !== admin.username;
+
+  if (!autreId && !nouveau) return { error: "Rien à changer : saisissez un nouvel identifiant ou un nouveau mot de passe." };
+  if (nouveau && (nouveau.length < 8 || nouveau.length > 100)) return { error: "Le nouveau mot de passe doit faire au moins 8 caractères." };
+  if (nouveau !== confirmation) return { error: "Les deux nouveaux mots de passe ne correspondent pas." };
+  if (!actuel) return { error: "Saisissez votre mot de passe actuel." };
+
+  // Même limite que la connexion (compteur partagé) : 10 erreurs = 15 min de blocage
+  const since = new Date(Date.now() - 15 * 60 * 1000);
+  if ((await db.loginAttempt.count({ where: { username: admin.username, createdAt: { gte: since } } })) >= 10) {
+    return { error: "Trop de tentatives. Réessayez dans 15 minutes." };
+  }
+  if (!(await verifyPassword(actuel, admin.passwordHash))) {
+    await db.loginAttempt.create({ data: { username: admin.username } });
+    return { error: "Mot de passe actuel incorrect." };
+  }
+  if (autreId && (await db.user.findUnique({ where: { username: username.data }, select: { id: true } }))) {
+    return { error: `L'identifiant « ${username.data} » est déjà pris.` };
+  }
+
+  await db.user.update({
+    where: { id: admin.id },
+    data: { username: username.data, ...(nouveau ? { passwordHash: await hashPassword(nouveau) } : {}) },
+  });
+  if (nouveau) await revokeOtherSessions(admin.id);
+  revalidatePath("/admin", "layout");
+  return {
+    message: [autreId && `Votre identifiant est maintenant « ${username.data} ».`, nouveau && "Mot de passe modifié, vos autres appareils sont déconnectés."]
+      .filter(Boolean)
+      .join(" "),
     done: Date.now(),
   };
 }

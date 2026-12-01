@@ -10,7 +10,8 @@ import { ConfirmButton } from "@/components/ConfirmButton";
 
 const jourCourt = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 import { CATEGORIES_DOC, STATUTS_DEMANDE, TYPES_DEMANDE, documentUrl, versDemandeItem } from "@/lib/espace";
-import { createOwner } from "./actions";
+import { createOwner, modifierAccesGerante } from "./actions";
+import { MotDePasse } from "@/components/MotDePasse";
 import { addMonths, today } from "@/lib/dates";
 import { formatMontant } from "@/lib/devise";
 import { deviseCourante } from "@/lib/langue-serveur";
@@ -513,6 +514,35 @@ export default async function AdminPage({ searchParams }: PageProps<"/admin">) {
           <div className="field">
             <label htmlFor="email">Email (facultatif)</label>
             <input id="email" name="email" type="email" autoComplete="off" />
+          </div>
+        </ActionForm>
+      </section>
+      )}
+
+      {vue === "compte" && (
+      <section className="card card-pad stack" style={{ gap: 20 }} aria-labelledby="mon-compte">
+        <div>
+          <h2 id="mon-compte" style={{ fontSize: 20 }}>Mon compte</h2>
+          <p className="muted" style={{ fontSize: 14, marginTop: 6, lineHeight: 1.6 }}>
+            Changez votre identifiant de connexion et/ou votre mot de passe. Laissez le nouveau mot de passe vide pour ne changer que l&apos;identifiant.
+          </p>
+        </div>
+        <ActionForm action={modifierAccesGerante} submitLabel="Enregistrer" className="form-grid">
+          <div className="field">
+            <label htmlFor="username">Identifiant</label>
+            <input id="username" name="username" required defaultValue={admin.username} autoComplete="username" autoCapitalize="none" spellCheck={false} />
+          </div>
+          <div className="field">
+            <label htmlFor="nouveau">Nouveau mot de passe (facultatif)</label>
+            <MotDePasse id="nouveau" name="nouveau" autoComplete="new-password" minLength={8} />
+          </div>
+          <div className="field">
+            <label htmlFor="confirmation">Confirmer le nouveau</label>
+            <MotDePasse id="confirmation" name="confirmation" autoComplete="new-password" minLength={8} />
+          </div>
+          <div className="field">
+            <label htmlFor="actuel">Mot de passe actuel</label>
+            <MotDePasse id="actuel" name="actuel" autoComplete="current-password" required />
           </div>
         </ActionForm>
       </section>

@@ -44,6 +44,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     ["archives", "Archives", 0],
     ["nouveau", "Nouveau client", 0],
     ["clients", "Liste des clients", 0],
+    ["compte", "Mon compte", 0],
   ];
   // Mot de passe changé par le client depuis moins de 7 jours : signalé sous son nom
   const recent = Date.now() - 7 * 24 * 3600 * 1000;
