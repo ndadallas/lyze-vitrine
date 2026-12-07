@@ -545,18 +545,18 @@
     var boite = document.createElement('div');
     boite.className = 'pays-choix';
     boite.innerHTML = '<button type="button" class="pays-bouton" aria-haspopup="listbox" aria-expanded="false">'
-      + '<img alt="" width="24" height="18"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M6 9l6 6 6-6"/></svg></button>'
+      + '<img alt="Drapeau" width="24" height="18"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M6 9l6 6 6-6"/></svg></button>'
       + '<ul class="pays-liste" role="listbox" tabindex="-1" hidden></ul>';
     var bouton = boite.querySelector('button'), liste = boite.querySelector('ul');
     bouton.setAttribute('aria-label', select.getAttribute('aria-label') || '');
     liste.innerHTML = opts.map(function (o, i) {
       if (o.disabled) return '<li class="pays-sep" role="separator"></li>';
-      return '<li role="option" data-i="' + i + '" tabindex="-1"><img src="' + drapeau(o.dataset.iso) + '" alt="" width="24" height="18" loading="lazy"><span>' + o.textContent + '</span></li>';
+      return '<li role="option" data-i="' + i + '" tabindex="-1"><img src="' + drapeau(o.dataset.iso) + '" alt="' + o.textContent + '" width="24" height="18" loading="lazy"><span>' + o.textContent + '</span></li>';
     }).join('');
     var items = [].slice.call(liste.querySelectorAll('[role="option"]'));
     var afficher = function () {
       var o = select.options[select.selectedIndex];
-      bouton.querySelector('img').src = drapeau(o.dataset.iso);
+      var im = bouton.querySelector('img'); im.src = drapeau(o.dataset.iso); im.alt = o.textContent;
       bouton.querySelector('span').textContent = o.value;
       items.forEach(function (li) { li.setAttribute('aria-selected', String(+li.dataset.i === select.selectedIndex)); });
     };
