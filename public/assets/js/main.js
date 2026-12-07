@@ -497,7 +497,7 @@
         var frais = prix * taux / 100;
         var lyze = prix * commission / 100;
         var net = prix - frais - lyze;
-        html += '<li><div class="tete"><span><img src="' + p.dataset.logo + '" alt="">' + p.dataset.nom + '</span>'
+        html += '<li><div class="tete"><span><img src="' + p.dataset.logo + '" alt="' + p.dataset.nom + '">' + p.dataset.nom + '</span>'
           + '<strong>' + mad(net) + '</strong></div>'
           + '<p class="detail">' + mad(prix) + ' − ' + mad(frais) + ' (' + p.dataset.nom + ' ' + nombre.format(taux) + ' %) − '
           + mad(lyze) + ' (Lyze Conciergerie ' + nombre.format(commission) + ' %) = ' + T.vousTouchez + ' ' + mad(net) + '</p></li>';
