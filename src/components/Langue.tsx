@@ -61,7 +61,7 @@ export function ChoixLangue({ className }: { className?: string }) {
   };
   const drapeau = (l: Langue) => (
     // eslint-disable-next-line @next/next/no-img-element
-    <img className="drapeau" src={`/assets/img/drapeaux/${DRAPEAUX[l]}.svg`} alt="" width={20} height={15} />
+    <img className="drapeau" src={`/assets/img/drapeaux/${DRAPEAUX[l]}.svg`} alt={NOMS_LANGUES[l]} width={20} height={15} />
   );
   return (
     <details className={`langues ${className ?? ""}`}>

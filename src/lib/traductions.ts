@@ -3,6 +3,7 @@
 export const TRADUCTIONS: Record<string, [string, string, string, string, string]> = {
   // Connexion
   "← Retour au site": ["← Back to website", "← العودة إلى الموقع", "← Torna al sito", "← Volver al sitio", "← Zurück zur Website"],
+  "Paysage du désert marocain": ["Moroccan desert landscape", "منظر الصحراء المغربية", "Paesaggio del deserto marocchino", "Paisaje del desierto marroquí", "Marokkanische Wüstenlandschaft"],
   "Retour au site": ["Back to website", "العودة إلى الموقع", "Torna al sito", "Volver al sitio", "Zurück zur Website"],
   "Espace propriétaire": ["Owner area", "فضاء المالك", "Area proprietari", "Área de propietarios", "Eigentümerbereich"],
   "Bon retour.": ["Welcome back.", "مرحبًا بعودتك.", "Bentornato.", "Bienvenido de nuevo.", "Willkommen zurück."],

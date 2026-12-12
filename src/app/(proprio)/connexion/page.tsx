@@ -7,7 +7,12 @@ import { traduire } from "@/lib/langue";
 import { langueCourante } from "@/lib/langue-serveur";
 import { LoginForm } from "./LoginForm";
 
-export const metadata: Metadata = { title: "Connexion" };
+const ACCROCHE = "Vos biens, vos réservations et vos revenus, réunis au même endroit.";
+
+export async function generateMetadata({ searchParams }: PageProps<"/connexion">): Promise<Metadata> {
+  const langue = await langueCourante((await searchParams).lang);
+  return { title: "Connexion", description: traduire(langue, ACCROCHE) };
+}
 
 export default async function ConnexionPage({ searchParams }: PageProps<"/connexion">) {
   const user = await getSessionUser();
@@ -25,11 +30,11 @@ export default async function ConnexionPage({ searchParams }: PageProps<"/connex
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/assets/img/connexion-desert.jpg"
-          alt=""
+          alt={t("Paysage du désert marocain")}
           fetchPriority="high"
         />
         <a className="logo" href="/"><img src="/assets/img/logo-lyze-creme.png" alt="Lyze Conciergerie" width={599} height={200} />{/* eslint-disable-line @next/next/no-img-element */}</a>
-        <blockquote>{t("Vos biens, vos réservations et vos revenus, réunis au même endroit.")}</blockquote>
+        <blockquote>{t(ACCROCHE)}</blockquote>
       </div>
 
       <LoginForm />
