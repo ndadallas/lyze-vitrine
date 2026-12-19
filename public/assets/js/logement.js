@@ -31,6 +31,7 @@
   };
 
   var remplir = function (b) {
+    document.head.appendChild(el('link', { rel: 'canonical', href: location.origin + location.pathname + '?id=' + encodeURIComponent(b.id) }));
     document.title = b.name + ' — Lyze';
     $('.fiche .eyebrow').textContent = b.city;
     $('.fiche h1').textContent = b.name;
@@ -77,6 +78,7 @@
   };
 
   var absent = function () {
+    document.head.appendChild(el('meta', { name: 'robots', content: 'noindex' })); // page vide (sans id / bien retiré) : seule exclue de Google
     var main = $('main');
     main.textContent = '';
     var bloc = el('div', { class: 'logement-absent' });
