@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
   // Anciennes adresses de la démo (site GitHub Pages).
   async redirects() {
     return [
+      // Une seule adresse pour Google. /api exclu : les pages encore ouvertes sur l'ancienne adresse finissent leurs envois.
+      {
+        source: "/:chemin((?!api/).*)",
+        has: [{ type: "host", value: "lyze-conciergerie.vercel.app" }],
+        destination: "https://lyzeconciergerie.com/:chemin",
+        permanent: true,
+      },
       { source: "/connexion.html", destination: "/connexion", permanent: true },
       { source: "/espace.html", destination: "/espace", permanent: true },
       // /en, /ar, /it, /es, /de : redirection (et non réécriture), sinon les liens relatifs des pages partent vers les pages françaises.

@@ -30,9 +30,21 @@
     document.head.appendChild(s);
   };
 
+  var SITE = 'https://lyzeconciergerie.com';
   var remplir = function (b) {
-    document.head.appendChild(el('link', { rel: 'canonical', href: location.origin + location.pathname + '?id=' + encodeURIComponent(b.id) }));
-    document.title = b.name + ' — Lyze';
+    var adresse = SITE + location.pathname + '?id=' + encodeURIComponent(b.id);
+    document.head.appendChild(el('link', { rel: 'canonical', href: adresse }));
+    document.title = b.name + ', ' + b.city + ' — Lyze Conciergerie';
+    if (b.description) $('meta[name="description"]').content = (b.name + ', ' + b.city + '. ' + b.description).replace(/\s+/g, ' ').slice(0, 160);
+    document.head.appendChild(el('script', { type: 'application/ld+json' }, JSON.stringify({
+      '@context': 'https://schema.org', '@type': 'Accommodation', url: adresse, name: b.name,
+      description: b.description || undefined,
+      image: b.photos.slice(0, 4).map(function (u) { return SITE + u; }),
+      address: { '@type': 'PostalAddress', addressLocality: b.city, addressCountry: 'MA' },
+      numberOfBedrooms: b.bedrooms || undefined,
+      occupancy: b.capacity ? { '@type': 'QuantitativeValue', maxValue: b.capacity } : undefined,
+      floorSize: b.surface ? { '@type': 'QuantitativeValue', value: b.surface, unitCode: 'MTK' } : undefined
+    })));
     $('.fiche .eyebrow').textContent = b.city;
     $('.fiche h1').textContent = b.name;
 

@@ -1,4 +1,4 @@
-# GitHub Pages = simple renvoi vers le site complet sur Vercel (lyze-conciergerie.vercel.app), même page conservée.
+# GitHub Pages = simple renvoi vers le site complet sur Vercel (lyzeconciergerie.com), même page conservée.
 name: Pages
 on:
   push:
@@ -30,13 +30,13 @@ jobs:
           <meta name="viewport" content="width=device-width, initial-scale=1">
           <meta name="robots" content="noindex">
           <title>Lyze Conciergerie</title>
-          <link rel="canonical" href="https://lyze-conciergerie.vercel.app/">
-          <meta http-equiv="refresh" content="0; url=https://lyze-conciergerie.vercel.app/">
+          <link rel="canonical" href="https://lyzeconciergerie.com/">
+          <meta http-equiv="refresh" content="0; url=https://lyzeconciergerie.com/">
           <script>
             var chemin = location.pathname.replace(/^\/lyze-vitrine/, "") || "/";
-            location.replace("https://lyze-conciergerie.vercel.app" + chemin + location.search + location.hash);
+            location.replace("https://lyzeconciergerie.com" + chemin + location.search + location.hash);
           </script>
-          </head><body><p><a href="https://lyze-conciergerie.vercel.app/">Lyze Conciergerie</a></p></body></html>
+          </head><body><p><a href="https://lyzeconciergerie.com/">Lyze Conciergerie</a></p></body></html>
           EOF
           cp _site/index.html _site/404.html
       - uses: actions/upload-pages-artifact@v3

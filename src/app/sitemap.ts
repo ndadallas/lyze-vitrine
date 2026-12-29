@@ -5,13 +5,20 @@ import { db } from "@/lib/db";
 export const revalidate = 3600;
 
 const SITE = "https://lyzeconciergerie.com";
-const LANGUES = ["", "en/", "ar/", "it/", "es/", "de/"];
+const LANGUES = { fr: "", en: "en/", ar: "ar/", it: "it/", es: "es/", de: "de/" };
 const PAGES = ["index.html", "histoire.html", "faq.html", "mentions.html"];
+const VILLES = ["casablanca", "el-jadida", "marrakech"]; // en français seulement
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const biens = await db.property.findMany({ where: { published: true }, select: { id: true } });
-  return LANGUES.flatMap((l) => [
-    ...PAGES.map((p) => ({ url: l === "" && p === "index.html" ? `${SITE}/` : `${SITE}/${l}${p}` })),
-    ...biens.map((b) => ({ url: `${SITE}/${l}logement.html?id=${encodeURIComponent(b.id)}` })),
-  ]);
+  const pages = [...PAGES, ...biens.map((b) => `logement.html?id=${encodeURIComponent(b.id)}`)];
+  return [
+    ...pages.flatMap((p) => {
+      const languages = Object.fromEntries(
+        Object.entries(LANGUES).map(([l, dossier]) => [l, l === "fr" && p === "index.html" ? `${SITE}/` : `${SITE}/${dossier}${p}`]),
+      );
+      return Object.values(languages).map((url) => ({ url, alternates: { languages } }));
+    }),
+    ...VILLES.map((v) => ({ url: `${SITE}/conciergerie-${v}.html` })),
+  ];
 }
